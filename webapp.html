@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utah Ski Day Picker</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #edf3f6;
+            color: #152e3f;
+            font: 1rem/1.55 system-ui, sans-serif;
+        }
+
+        a { color: #14566d; text-underline-offset: 0.2em; }
+
+        .wrap { width: min(100% - 2rem, 68rem); margin-inline: auto; }
+
+        .hero {
+            padding: 1.25rem 0 2.5rem;
+            background: linear-gradient(90deg, #102e40 24%, #102e40e8 55%, #102e4080),
+                url("ski-utah-lodge.jpg") center 42% / cover;
+            color: white;
+        }
+
+        .hero nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .hero a { color: #e2f4fc; }
+
+        h1 {
+            margin: 1.15rem 0 0.35rem;
+            font-size: clamp(2rem, 6vw, 4.25rem);
+            line-height: 1.06;
+            letter-spacing: -0.04em;
+        }
+
+        h2, h3, p { margin: 0; }
+        .hero p { max-width: 37ch; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            align-items: start;
+            gap: 1.25rem;
+            margin-block: 1.5rem;
+        }
+
+        .panel {
+            padding: clamp(1rem, 3vw, 1.75rem);
+            border: 1px solid #c8dbe3;
+            border-radius: 1rem;
+            background-color: white;
+        }
+
+        form { margin-top: 1rem; }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .wide { grid-column: 1 / -1; }
+
+        label { display: block; font-weight: 650; }
+
+        select, button {
+            width: 100%;
+            min-height: 2.75rem;
+            border-radius: 0.5rem;
+            font: inherit;
+        }
+
+        select {
+            margin-top: 0.25rem;
+            padding: 0.4rem 0.55rem;
+            border: 1px solid #819eaa;
+            background-color: white;
+            color: inherit;
+        }
+
+        button {
+            margin-top: 1rem;
+            padding: 0.55rem 1rem;
+            border: 1px solid transparent;
+            background-color: #14566d;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover { background-color: #103e50; }
+        :focus-visible { outline: 3px solid #2c859d; outline-offset: 3px; }
+
+        .notes {
+            margin-top: 0.8rem;
+            color: #405b68;
+            font-size: 0.9rem;
+        }
+
+        .matches {
+            display: grid;
+            gap: 0.7rem;
+            padding: 0;
+            margin: 1rem 0 0;
+            list-style: none;
+        }
+
+        .match {
+            padding: 0.9rem 1rem;
+            border: 1px solid #c8dbe3;
+            border-radius: 0.65rem;
+        }
+
+        .match:first-child { background-color: #edf7fa; border-color: #8bb6c4; }
+        .match p, .match a { margin-top: 0.3rem; }
+        .match a { display: inline-block; }
+        .distance { color: #405b68; font-size: 0.9rem; }
+        footer { padding-bottom: 1.5rem; font-size: 0.9rem; }
+
+        @media (max-width: 48rem) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .game-panel { grid-column: 1 / -1; }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(12rem, 0.55fr);
+            align-items: start;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .slope {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 27rem;
+            border: 1px solid #b3ccd6;
+            border-radius: 0.65rem;
+            background-color: #e1f1f7;
+        }
+
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            margin: 0;
+        }
+
+        .game-stats > div {
+            padding: 0.4rem;
+            border-radius: 0.45rem;
+            background: #edf7fa;
+            text-align: center;
+        }
+
+        .game-stats dt { color: #405b68; font-size: 0.8rem; }
+        .game-stats dd { margin: 0; font-size: 1.15rem; font-weight: 700; }
+        .game-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        .game-controls button { margin-top: 0.5rem; background: #e2f0f4; color: #153849; }
+        .game-controls button:hover { background: #cae4ec; }
+        .game-controls button:disabled { opacity: 0.55; cursor: default; }
+
+        @media (max-width: 40rem) {
+            .game-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="wrap">
+            <nav aria-label="Project navigation">
+                <a href="index.html">Résumé</a>
+                <a href="fromscratch.html">Skiing in Utah</a>
+            </nav>
+            <h1>Utah Ski Day Picker</h1>
+            <p>Find a resort that fits where you’re starting and how you like to ride.</p>
+        </div>
+    </header>
+
+    <main class="wrap layout">
+        <section class="panel" aria-labelledby="preferences">
+            <h2 id="preferences">Your ski day</h2>
+            <form id="picker">
+                <div class="fields">
+                    <div class="wide">
+                        <label for="origin">Starting city</label>
+                        <select id="origin" required>
+                            <option value="">Choose a city</option>
+                            <option>Ogden</option>
+                            <option>Kaysville</option>
+                            <option>Salt Lake City</option>
+                            <option>Sandy</option>
+                            <option>Park City</option>
+                            <option>Heber City</option>
+                            <option>Lehi</option>
+                            <option>Provo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sport">I’m using</label>
+                        <select id="sport">
+                            <option value="skis">Skis</option>
+                            <option value="board">A snowboard</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="level">Skill level</label>
+                        <select id="level">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="terrain">Preferred terrain</label>
+                        <select id="terrain">
+                            <option value="any">Any terrain</option>
+                            <option value="groomers">Groomers</option>
+                            <option value="trees">Trees</option>
+                            <option value="steeps">Steeps &amp; bowls</option>
+                            <option value="park">Terrain parks</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="priority">Most important</label>
+                        <select id="priority">
+                            <option value="balanced">Balance both</option>
+                            <option value="nearby">Stay closer</option>
+                            <option value="terrain">Best terrain fit</option>
+                            <option value="price">Lower ticket price</option>
+                        </select>
+                    </div>
+                    <div class="wide">
+                        <label for="budget">Adult lift-ticket budget</label>
+                        <select id="budget">
+                            <option value="">No limit</option>
+                            <option value="100">$100 or less</option>
+                            <option value="175">$175 or less</option>
+                            <option value="225">$225 or less</option>
+                            <option value="250">$250 or less</option>
+                            <option value="300">$300 or less</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Find my resorts</button>
+                <p class="notes">Distances are straight-line estimates. Ticket prices are adult weekday reference prices and vary by date.</p>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="results-heading">
+            <h2 id="results-heading">Resort matches</h2>
+            <div id="results" aria-live="polite">
+                <p class="notes">Choose where you’re starting to compare resorts.</p>
+            </div>
+        </section>
+
+        <section class="panel game-panel" id="ski-game" aria-labelledby="game-course">
+            <h2 id="game-course">Practice slope</h2>
+            <p class="notes" id="game-details"></p>
+            <div class="game-layout">
+                <canvas class="slope" id="slope" width="540" height="360" tabindex="0"
+                    aria-label="Slalom course" aria-describedby="game-instructions">
+                    Slalom requires a browser with canvas support.
+                </canvas>
+                <div>
+                    <dl class="game-stats">
+                        <div><dt>Score</dt><dd id="game-score">0</dd></div>
+                        <div><dt>Gates</dt><dd id="game-gates">0/0</dd></div>
+                        <div><dt>Streak</dt><dd id="game-streak">0</dd></div>
+                    </dl>
+                    <p class="notes" id="game-instructions">Use the arrow keys or the buttons to steer through the blue gates and avoid obstacles. Consecutive gates earn a streak bonus.</p>
+                    <button type="button" id="game-start">Start run</button>
+                    <div class="game-controls" role="group" aria-label="Steer">
+                        <button type="button" id="game-left" disabled>Left</button>
+                        <button type="button" id="game-right" disabled>Right</button>
+                    </div>
+                    <p class="notes" id="game-status" aria-live="polite">Ready at the starting line.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="wrap">
+        <a href="https://www.skiutah.com/resorts/trailmaps">Ski Utah trail maps</a>
+        · <a href="https://www.onthesnow.com/utah/lift-tickets">Ticket price source: OnTheSnow (checked Dec 14, 2026)</a>
+        · <a href="https://www.skiutah.com/files/subblob/service/images.listing.size.large/1072141327">Photo from Ski Utah</a>
+    </footer>
+
+    <script>
+        const cities = {
+            Ogden: [41.22, -111.97],
+            Kaysville: [41.04, -111.94],
+            "Salt Lake City": [40.76, -111.89],
+            Sandy: [40.57, -111.86],
+            "Park City": [40.65, -111.50],
+            "Heber City": [40.51, -111.41],
+            Lehi: [40.39, -111.85],
+            Provo: [40.23, -111.66]
+        };
+
+        const resorts = [
+            { name: "Snowbasin", ticketPrice: 236, coordinates: [41.22, -111.86], terrain: ["groomers", "steeps"], levels: [1, 3, 3], detail: "Long groomed runs and steeper Olympic terrain." },
+            { name: "Snowbird", ticketPrice: 205, coordinates: [40.58, -111.65], terrain: ["steeps"], levels: [0, 1, 3], detail: "Tram access to steep terrain and open bowls." },
+            { name: "Brighton", ticketPrice: 159, coordinates: [40.60, -111.58], terrain: ["trees", "park"], levels: [2, 3, 3], detail: "Tree runs and terrain parks in Big Cottonwood Canyon." },
+            { name: "Deer Valley", ticketPrice: 259, coordinates: [40.64, -111.48], terrain: ["groomers", "trees"], levels: [3, 3, 2], skiOnly: true, detail: "Groomed runs and glades at a ski-only resort." },
+            { name: "Park City Mountain", ticketPrice: 299, coordinates: [40.65, -111.51], terrain: ["groomers", "park", "trees"], levels: [2, 3, 3], detail: "A wide mix of trails and terrain parks." },
+            { name: "Alta", ticketPrice: 224, coordinates: [40.59, -111.64], terrain: ["steeps", "trees"], levels: [1, 2, 3], skiOnly: true, detail: "Open bowls and steeper runs at a ski-only resort." },
+            { name: "Solitude", ticketPrice: 169, coordinates: [40.62, -111.60], terrain: ["groomers", "trees", "steeps"], levels: [2, 3, 3], detail: "Groomed runs, glades, and steeper canyon terrain." },
+            { name: "Sundance", ticketPrice: 169, coordinates: [40.39, -111.58], terrain: ["groomers", "trees"], levels: [3, 3, 2], detail: "Groomed trails and tree-lined runs near Mount Timpanogos." },
+            { name: "Powder Mountain", ticketPrice: 97, coordinates: [41.38, -111.78], terrain: ["trees", "groomers"], levels: [1, 3, 3], detail: "Tree runs and groomed terrain in the Ogden Valley area." }
+        ];
+
+        const levelIndex = { beginner: 0, intermediate: 1, advanced: 2 };
+        const weights = {
+            balanced: { terrain: 15, distance: 1, price: 0.08 },
+            nearby: { terrain: 10, distance: 2, price: 0.04 },
+            terrain: { terrain: 27, distance: 0.5, price: 0.04 },
+            price: { terrain: 12, distance: 0.65, price: 0.6 }
+        };
+
+        function milesBetween([startLat, startLon], [endLat, endLon]) {
+            const radians = Math.PI / 180;
+            const latitude = (endLat - startLat) * radians;
+            const longitude = (endLon - startLon) * radians;
+            const fraction = Math.sin(latitude / 2) ** 2
+                + Math.cos(startLat * radians) * Math.cos(endLat * radians) * Math.sin(longitude / 2) ** 2;
+            return 2 * 3959 * Math.asin(Math.sqrt(fraction));
+        }
+
+        function rankResorts(origin, sport, level, terrain, priority, budget) {
+            const weight = weights[priority];
+            return resorts
+                .filter(resort => sport === "skis" || !resort.skiOnly)
+                .filter(resort => resort.ticketPrice <= budget)
+                .map(resort => {
+                    const miles = milesBetween(cities[origin], resort.coordinates);
+                    const skillFit = resort.levels[levelIndex[level]];
+                    const terrainMatch = resort.terrain.includes(terrain);
+                    const score = skillFit * 16 + Number(terrainMatch) * weight.terrain
+                        - miles * weight.distance - resort.ticketPrice * weight.price;
+                    return { ...resort, miles, skillFit, terrainMatch, score };
+                })
+                .filter(resort => resort.skillFit > 0)
+                .sort((a, b) => b.score - a.score || a.miles - b.miles)
+                .slice(0, 3);
+        }
+
+        function resultCard(resort, city, terrainLabel, index) {
+            const card = document.createElement("li");
+            card.className = "match";
+
+            const title = document.createElement("h3");
+            title.textContent = index === 0 ? "Top match · " + resort.name : resort.name;
+
+            const distance = document.createElement("p");
+            distance.className = "distance";
+            distance.textContent = "About " + Math.max(1, Math.round(resort.miles)) + " mi from " + city
+                + " · $" + resort.ticketPrice + " reference adult weekday ticket";
+
+            const detail = document.createElement("p");
+            detail.textContent = resort.detail;
+            if (resort.terrainMatch) {
+                detail.textContent += " Matches your preference for " + terrainLabel.toLowerCase() + ".";
+            }
+
+            const directions = document.createElement("a");
+            const mapParams = new URLSearchParams({
+                api: "1",
+                origin: city + ", Utah",
+                destination: resort.name + " ski resort, Utah",
+                travelmode: "driving"
+            });
+            directions.href = "https://www.google.com/maps/dir/?" + mapParams;
+            directions.textContent = "Directions to " + resort.name;
+
+            card.append(title, distance, detail, directions);
+            return card;
+        }
+
+        const picker = document.querySelector("#picker");
+
+        function updateRecommendations() {
+            const form = picker;
+            const origin = form.elements.origin.value;
+            const terrain = form.elements.terrain;
+            const budget = form.elements.budget.value ? Number(form.elements.budget.value) : Infinity;
+            const matches = origin
+                ? rankResorts(origin, form.elements.sport.value, form.elements.level.value,
+                    terrain.value, form.elements.priority.value, budget)
+                : [];
+            const results = document.querySelector("#results");
+            showSkiCourse(matches[0]?.name);
+            if (matches.length === 0) {
+                const message = document.createElement("p");
+                message.className = "notes";
+                message.textContent = origin
+                    ? "No resorts fit these settings at the listed prices. Try a higher ticket budget."
+                    : "Choose where you’re starting to compare resorts.";
+                results.replaceChildren(message);
+                return;
+            }
+
+            const list = document.createElement("ol");
+            list.className = "matches";
+            list.append(...matches.map((resort, index) =>
+                resultCard(resort, origin, terrain.selectedOptions[0].textContent, index)));
+            results.replaceChildren(list);
+        }
+
+        const practiceCourse = { name: "Practice slope", speed: 122, route: "10121201", obstacle: "tree" };
+        const courses = {
+            Snowbasin: { name: "Groomer slalom", speed: 152, route: "12021012210", obstacle: "tree" },
+            Snowbird: { name: "Steep bowl", speed: 202, route: "20120210120210", obstacle: "rock" },
+            Brighton: { name: "Tree weave", speed: 161, route: "022101220120", obstacle: "tree" },
+            "Deer Valley": { name: "Groomer cruise", speed: 140, route: "1101122110", obstacle: "tree" },
+            "Park City Mountain": { name: "Park slalom", speed: 169, route: "012201102120", obstacle: "rock" },
+            Alta: { name: "Powder bowl", speed: 190, route: "2102100212021", obstacle: "rock" },
+            Solitude: { name: "Canyon slalom", speed: 177, route: "101220021210", obstacle: "tree" },
+            Sundance: { name: "Pine run", speed: 133, route: "1012110112", obstacle: "tree" },
+            "Powder Mountain": { name: "Glade slalom", speed: 158, route: "20011022102", obstacle: "tree" }
+        };
+
+        const game = document.querySelector("#ski-game");
+        const slope = document.querySelector("#slope");
+        const snow = slope.getContext("2d");
+        const gameStart = document.querySelector("#game-start");
+        const gameLeft = document.querySelector("#game-left");
+        const gameRight = document.querySelector("#game-right");
+        const gameStatus = document.querySelector("#game-status");
+        const laneCenters = [90, 270, 450];
+        const skierLine = 294;
+        const gateSpacing = 166;
+
+        let activeResort;
+        let activeCourse;
+        let run;
+        let runFrame = 0;
+
+        function showSkiCourse(resort = null) {
+            if (activeResort === resort) return;
+
+            activeResort = resort;
+            activeCourse = resort ? courses[resort] : practiceCourse;
+            document.querySelector("#game-course").textContent = resort
+                ? resort + " · " + activeCourse.name
+                : activeCourse.name;
+            const intro = resort
+                ? "Fictional course inspired by your top match"
+                : "Play now or choose a city to get a resort course";
+            document.querySelector("#game-details").textContent = intro + " · "
+                + activeCourse.route.length + " gates · " + (activeCourse.obstacle === "tree" ? "trees" : "rocks");
+            resetRun(false);
+        }
+
+        function resetRun(playing) {
+            cancelAnimationFrame(runFrame);
+            run = { playing, distance: 0, nextGate: 0, lane: 1, passed: 0, score: 0, streak: 0, previousFrame: null };
+            gameStart.textContent = playing ? "Restart run" : "Start run";
+            gameLeft.disabled = !playing;
+            gameRight.disabled = !playing;
+            gameStatus.textContent = playing ? "Run started. The first gate is approaching." : "Ready at the starting line.";
+            updateGameScore();
+            drawSlope();
+        }
+
+        function updateGameScore() {
+            document.querySelector("#game-score").textContent = run.score;
+            document.querySelector("#game-gates").textContent = run.passed + "/" + activeCourse.route.length;
+            document.querySelector("#game-streak").textContent = run.streak;
+        }
+
+        function gateAt(index) {
+            const lane = Number(activeCourse.route[index]);
+            const blockedLane = (lane + 1 + index % 2) % laneCenters.length;
+            const y = run.distance - gateSpacing * index - 38;
+            return { lane, blockedLane, y };
+        }
+
+        function drawSlope() {
+            snow.fillStyle = "#edf8fc";
+            snow.fillRect(0, 0, slope.width, slope.height);
+            snow.fillStyle = "#e0f1f7";
+            snow.fillRect(180, 0, 180, slope.height);
+            snow.strokeStyle = "#a5c9d8";
+            snow.lineWidth = 2;
+            snow.setLineDash([8, 10]);
+            snow.lineDashOffset = run.distance % 18;
+            for (const x of [180, 360]) {
+                snow.beginPath();
+                snow.moveTo(x, 0);
+                snow.lineTo(x, slope.height);
+                snow.stroke();
+            }
+            snow.setLineDash([]);
+
+            snow.strokeStyle = "#7197a8";
+            snow.beginPath();
+            snow.moveTo(0, skierLine);
+            snow.lineTo(slope.width, skierLine);
+            snow.stroke();
+
+            for (let index = run.nextGate; index < activeCourse.route.length; index++) {
+                const { lane, blockedLane, y } = gateAt(index);
+                if (y < -24) break;
+                drawGate(laneCenters[lane], y);
+                drawObstacle(laneCenters[blockedLane], y);
+            }
+            drawSkier(laneCenters[run.lane], skierLine);
+        }
+
+        function drawGate(x, y) {
+            snow.fillStyle = "#14638c";
+            snow.fillRect(x - 36, y - 14, 72, 9);
+            snow.fillRect(x - 36, y - 14, 5, 29);
+            snow.fillRect(x + 31, y - 14, 5, 29);
+        }
+
+        function drawObstacle(x, y) {
+            snow.beginPath();
+            if (activeCourse.obstacle === "tree") {
+                snow.fillStyle = "#256056";
+                snow.moveTo(x, y - 19);
+                snow.lineTo(x - 17, y + 14);
+                snow.lineTo(x + 17, y + 14);
+                snow.closePath();
+            } else {
+                snow.fillStyle = "#687780";
+                snow.ellipse(x, y, 18, 12, 0, 0, Math.PI * 2);
+            }
+            snow.fill();
+        }
+
+        function drawSkier(x, y) {
+            snow.fillStyle = "#c24932";
+            snow.fillRect(x - 14, y - 3, 6, 28);
+            snow.fillRect(x + 8, y - 3, 6, 28);
+            snow.beginPath();
+            snow.arc(x, y - 1, 10, 0, 2 * Math.PI);
+            snow.fill();
+            snow.fillStyle = "#18384b";
+            snow.beginPath();
+            snow.arc(x, y - 10, 5, 0, 2 * Math.PI);
+            snow.fill();
+        }
+
+        function scoreGate(gate) {
+            if (run.lane === gate.lane) {
+                run.passed++;
+                run.streak++;
+                run.score += 100 + 25 * (run.streak - 1);
+                gameStatus.textContent = "Gate cleared. Streak: " + run.streak + ".";
+            } else {
+                run.streak = 0;
+                if (run.lane === gate.blockedLane) {
+                    run.score = Math.max(0, run.score - 50);
+                    gameStatus.textContent = "Obstacle hit. Up to 50 points lost.";
+                } else {
+                    gameStatus.textContent = "Gate missed. Line up for the next one.";
+                }
+            }
+            run.nextGate++;
+            updateGameScore();
+        }
+
+        function animateRun(time) {
+            const elapsed = run.previousFrame === null ? 0 : Math.min(time - run.previousFrame, 50);
+            run.previousFrame = time;
+            run.distance += activeCourse.speed * elapsed / 1000;
+            const gate = gateAt(run.nextGate);
+            if (gate.y >= skierLine) scoreGate(gate);
+            drawSlope();
+
+            if (run.nextGate < activeCourse.route.length) {
+                runFrame = requestAnimationFrame(animateRun);
+                return;
+            }
+
+            run.playing = false;
+            gameStart.textContent = "Play again";
+            gameLeft.disabled = true;
+            gameRight.disabled = true;
+            gameStatus.textContent = "Finished with " + run.score + " points and " + run.passed + " of "
+                + activeCourse.route.length + " gates cleared.";
+        }
+
+        function steer(direction) {
+            if (!run?.playing) return;
+            run.lane = Math.max(0, Math.min(laneCenters.length - 1, run.lane + direction));
+            drawSlope();
+        }
+
+        gameStart.addEventListener("click", () => {
+            resetRun(true);
+            slope.focus({ preventScroll: true });
+            runFrame = requestAnimationFrame(animateRun);
+        });
+
+        gameLeft.addEventListener("click", () => steer(-1));
+        gameRight.addEventListener("click", () => steer(1));
+
+        game.addEventListener("keydown", event => {
+            if (!run?.playing || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+            event.preventDefault();
+            steer(event.key === "ArrowLeft" ? -1 : 1);
+        });
+
+        picker.addEventListener("submit", event => {
+            event.preventDefault();
+            updateRecommendations();
+        });
+        picker.addEventListener("change", updateRecommendations);
+        updateRecommendations();
+    </script>
+</body>
+</html>

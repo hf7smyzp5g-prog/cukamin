@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skiing in Utah</title>
+    <link rel="stylesheet" href="fromscratch.css">
+</head>
+<body>
+    <header>
+        <div class="hero">
+            <nav aria-label="Project navigation">
+                <a href="index.html">Résumé</a>
+                <a href="#snowfall">Jump to snowfall</a>
+                <a href="webapp.html">Ski Day Picker</a>
+            </nav>
+            <h1>Skiing in Utah</h1>
+            <p>What to pack for a ski day and a look at historic Utah snowfall.</p>
+        </div>
+    </header>
+
+    <main class="page">
+        <figure class="ski-photo">
+            <img
+                src="ski-utah-lodge.jpg"
+                alt="A timber ski lodge beneath a snow-covered mountain under a clear blue sky"
+                width="1000"
+                height="588">
+            <figcaption>
+                Photo from <a href="https://www.skiutah.com/files/subblob/service/images.listing.size.large/1072141327">Ski Utah</a>
+            </figcaption>
+        </figure>
+
+        <section aria-labelledby="packing-heading">
+            <div class="panel">
+                <h2 id="packing-heading">Pack for a ski day</h2>
+                <ol class="checklist">
+                    <li>Gather your ski gear
+                        <ul>
+                            <li>Skis, boots, and poles</li>
+                            <li>Helmet and goggles</li>
+                        </ul>
+                    </li>
+                    <li>Bring layers and extras
+                        <ul>
+                            <li>Base layers, ski socks, and waterproof outerwear</li>
+                            <li>Gloves, water, and a snack</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section aria-labelledby="video-heading">
+            <div class="panel">
+                <h2 id="video-heading">The Season’s Best GoPro POVs</h2>
+                <iframe
+                    class="ski-video"
+                    src="https://www.youtube.com/embed/k12GHIJB92c"
+                    title="The Season’s Best GoPro POVs by GoPro"
+                    loading="lazy"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+                <a href="https://www.youtube.com/watch?v=k12GHIJB92c">Watch on YouTube</a>
+            </div>
+        </section>
+
+        <section id="snowfall" aria-labelledby="snowfall-heading">
+            <div class="panel">
+                <h2 id="snowfall-heading">Utah snowfall</h2>
+                <p>Explore January and February snowfall by county in Paul Polk’s Tableau dashboard.</p>
+                <iframe
+                    class="snowfall-chart"
+                    src="https://public.tableau.com/views/lab2_16348352472160/Dashboard1?:showVizHome=no&amp;:embed=yes"
+                    title="Interactive Tableau dashboard of Utah snowfall"
+                    loading="lazy">
+                </iframe>
+                <a href="https://public.tableau.com/app/profile/paul.polk/viz/lab2_16348352472160/Dashboard1">Open in Tableau Public</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
